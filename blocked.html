@@ -1,0 +1,424 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Navigation Bloquée - VPN Killswitch</title>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      background: linear-gradient(135deg, #0f172a 0%, #1e1b4b 100%);
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #f8fafc;
+    }
+
+    .container {
+      text-align: center;
+      max-width: 500px;
+      padding: 40px;
+    }
+
+    .shield {
+      width: 120px;
+      height: 120px;
+      margin: 0 auto 32px;
+      position: relative;
+    }
+
+    .shield svg {
+      width: 100%;
+      height: 100%;
+      color: #ef4444;
+      animation: pulse 2s ease-in-out infinite;
+    }
+
+    .shield.partial svg {
+      color: #f59e0b;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.05); opacity: 0.8; }
+    }
+
+    .shield::before {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      width: 150px;
+      height: 150px;
+      background: radial-gradient(circle, rgba(239, 68, 68, 0.2) 0%, transparent 70%);
+      border-radius: 50%;
+      z-index: -1;
+    }
+
+    .shield.partial::before {
+      background: radial-gradient(circle, rgba(245, 158, 11, 0.2) 0%, transparent 70%);
+    }
+
+    h1 {
+      font-size: 32px;
+      font-weight: 700;
+      margin-bottom: 16px;
+      color: #ef4444;
+    }
+
+    h1.partial {
+      color: #f59e0b;
+    }
+
+    .subtitle {
+      font-size: 18px;
+      color: #94a3b8;
+      margin-bottom: 32px;
+      line-height: 1.6;
+    }
+
+    .info-box {
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 24px;
+      margin-bottom: 32px;
+    }
+
+    .info-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 12px 0;
+    }
+
+    .info-row:not(:last-child) {
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .info-label {
+      color: #64748b;
+      font-size: 14px;
+    }
+
+    .info-value {
+      font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+      font-size: 14px;
+      font-weight: 500;
+      color: #f8fafc;
+      background: rgba(239, 68, 68, 0.1);
+      padding: 4px 12px;
+      border-radius: 6px;
+      border: 1px solid rgba(239, 68, 68, 0.3);
+      max-width: 200px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .info-value.domain {
+      background: rgba(245, 158, 11, 0.1);
+      border-color: rgba(245, 158, 11, 0.3);
+    }
+
+    .actions {
+      display: flex;
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 12px 24px;
+      border-radius: 8px;
+      font-size: 14px;
+      font-weight: 500;
+      text-decoration: none;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn-primary {
+      background: #3b82f6;
+      color: white;
+      border: none;
+    }
+
+    .btn-primary:hover {
+      background: #2563eb;
+      transform: translateY(-2px);
+    }
+
+    .btn-secondary {
+      background: transparent;
+      color: #94a3b8;
+      border: 1px solid #334155;
+    }
+
+    .btn-secondary:hover {
+      background: rgba(255, 255, 255, 0.05);
+      border-color: #475569;
+    }
+
+    .footer {
+      margin-top: 48px;
+      padding-top: 24px;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+    }
+
+    .footer p {
+      color: #475569;
+      font-size: 13px;
+    }
+
+    .tips {
+      margin-top: 32px;
+      text-align: left;
+    }
+
+    .tips h3 {
+      font-size: 14px;
+      font-weight: 600;
+      color: #94a3b8;
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .tips ul {
+      list-style: none;
+    }
+
+    .tips li {
+      color: #64748b;
+      font-size: 13px;
+      padding: 8px 0;
+      padding-left: 24px;
+      position: relative;
+    }
+
+    .tips li::before {
+      content: '>';
+      position: absolute;
+      left: 0;
+      color: #3b82f6;
+      font-weight: bold;
+    }
+
+    .loading {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      color: #94a3b8;
+      margin-top: 16px;
+    }
+
+    .loading.visible {
+      display: flex;
+    }
+
+    .spinner {
+      width: 16px;
+      height: 16px;
+      border: 2px solid #334155;
+      border-top-color: #3b82f6;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      to { transform: rotate(360deg); }
+    }
+
+    .mode-badge {
+      display: inline-block;
+      font-size: 11px;
+      background: rgba(59, 130, 246, 0.2);
+      color: #60a5fa;
+      padding: 4px 10px;
+      border-radius: 12px;
+      margin-bottom: 16px;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .mode-badge.blacklist {
+      background: rgba(245, 158, 11, 0.2);
+      color: #fbbf24;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="shield" id="shield">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <line x1="9" y1="9" x2="15" y2="15"/>
+        <line x1="15" y1="9" x2="9" y2="15"/>
+      </svg>
+    </div>
+
+    <span class="mode-badge" id="modeBadge">Mode Killswitch</span>
+    <h1 id="title">Navigation Bloquée</h1>
+    <p class="subtitle" id="subtitle">
+      Votre adresse IP actuelle n'est pas dans la liste des IPs autorisées.
+      Connectez-vous à votre VPN pour continuer.
+    </p>
+
+    <div class="info-box">
+      <div class="info-row">
+        <span class="info-label" id="labelCurrentIP">Votre IP actuelle</span>
+        <span class="info-value" id="currentIP">Chargement...</span>
+      </div>
+      <div class="info-row" id="blockedDomainRow" style="display: none;">
+        <span class="info-label" id="labelBlockedDomain">Domaine bloqué</span>
+        <span class="info-value domain" id="blockedDomain">-</span>
+      </div>
+      <div class="info-row">
+        <span class="info-label" id="labelVpnStatus">Statut VPN</span>
+        <span class="info-value" id="vpnStatusValue" style="background: rgba(239, 68, 68, 0.1); border-color: rgba(239, 68, 68, 0.3);">Non connecté</span>
+      </div>
+    </div>
+
+    <div class="actions">
+      <button class="btn btn-primary" id="retryBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <polyline points="23 4 23 10 17 10"/>
+          <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+        </svg>
+        <span id="retryText">Réessayer</span>
+      </button>
+      <button class="btn btn-secondary" id="settingsBtn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <circle cx="12" cy="12" r="3"/>
+          <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"/>
+        </svg>
+        <span id="settingsText">Paramètres</span>
+      </button>
+    </div>
+
+    <div class="loading" id="loading">
+      <div class="spinner"></div>
+      <span id="checkingText">Vérification en cours...</span>
+    </div>
+
+    <div class="tips" id="tips">
+      <h3 id="whatToDoTitle">Que faire ?</h3>
+      <ul id="tipsList">
+        <li>Vérifiez que votre VPN est bien connecté</li>
+        <li>Essayez de vous reconnecter à votre serveur VPN</li>
+        <li>Si le problème persiste, ajoutez votre IP actuelle à la liste autorisée</li>
+      </ul>
+    </div>
+
+    <div class="footer">
+      <p id="footerText">VPN Killswitch - Protection de votre vie privée</p>
+    </div>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script>
+    // Récupérer les informations
+    async function init() {
+      // Charger la langue
+      await loadLanguage();
+
+      const state = await browser.runtime.sendMessage({ action: 'getState' });
+      const storage = await browser.storage.local.get(['lastBlockedUrl']);
+
+      // Appliquer les traductions de base
+      document.getElementById('labelCurrentIP').textContent = t('yourCurrentIP');
+      document.getElementById('labelBlockedDomain').textContent = t('blockedDomain');
+      document.getElementById('labelVpnStatus').textContent = t('vpnStatus');
+      document.getElementById('vpnStatusValue').textContent = t('vpnNotConnected');
+      document.getElementById('retryText').textContent = t('retry');
+      document.getElementById('settingsText').textContent = t('settingsBtn');
+      document.getElementById('checkingText').textContent = t('checking');
+      document.getElementById('whatToDoTitle').textContent = t('whatToDo');
+      document.getElementById('footerText').textContent = t('footerText');
+
+      // Titre de la page
+      document.title = t('blockedTitle') + ' - VPN Killswitch';
+
+      document.getElementById('currentIP').textContent = state.currentIP || t('unknown');
+
+      // Mode blacklist: afficher des infos différentes
+      if (state.mode === 'blacklist') {
+        document.getElementById('shield').classList.add('partial');
+        document.getElementById('title').classList.add('partial');
+        document.getElementById('title').textContent = t('blockedTitlePartial');
+        document.getElementById('modeBadge').textContent = t('modeBlacklistBadge');
+        document.getElementById('modeBadge').classList.add('blacklist');
+
+        // Afficher le domaine bloqué
+        if (storage.lastBlockedUrl) {
+          try {
+            const url = new URL(storage.lastBlockedUrl);
+            document.getElementById('blockedDomain').textContent = url.hostname;
+            document.getElementById('blockedDomainRow').style.display = 'flex';
+          } catch (e) {}
+        }
+
+        document.getElementById('subtitle').textContent = t('blockedSubtitlePartial');
+
+        document.getElementById('tipsList').innerHTML = `
+          <li>${t('tipPartial1')}</li>
+          <li>${t('tipPartial2')}</li>
+          <li>${t('tipPartial3')}</li>
+        `;
+      } else {
+        // Mode killswitch
+        document.getElementById('title').textContent = t('blockedTitle');
+        document.getElementById('modeBadge').textContent = t('modeKillswitchBadge');
+        document.getElementById('subtitle').textContent = t('blockedSubtitle');
+
+        document.getElementById('tipsList').innerHTML = `
+          <li>${t('tip1')}</li>
+          <li>${t('tip2')}</li>
+          <li>${t('tip3')}</li>
+        `;
+      }
+    }
+
+    // Réessayer
+    document.getElementById('retryBtn').addEventListener('click', async () => {
+      const loading = document.getElementById('loading');
+      loading.classList.add('visible');
+
+      await browser.runtime.sendMessage({ action: 'refreshIP' });
+      const state = await browser.runtime.sendMessage({ action: 'getState' });
+
+      loading.classList.remove('visible');
+
+      if (state.status === 'safe') {
+        const storage = await browser.storage.local.get(['lastBlockedUrl']);
+        if (storage.lastBlockedUrl) {
+          window.location.href = storage.lastBlockedUrl;
+        } else {
+          window.location.href = 'about:home';
+        }
+      } else {
+        document.getElementById('currentIP').textContent = state.currentIP || t('unknown');
+      }
+    });
+
+    // Ouvrir les paramètres (popup)
+    document.getElementById('settingsBtn').addEventListener('click', () => {
+      alert(t('settingsAlert'));
+    });
+
+    init();
+  </script>
+</body>
+</html>

@@ -1,0 +1,34 @@
+{
+  "manifest_version": 2,
+  "name": "VPN Killswitch",
+  "version": "1.0.0",
+  "description": "Bloque la navigation si votre IP publique n'est pas dans la liste autorisée",
+  "author": "Alexandre",
+  "icons": {
+    "48": "icons/icon-48.svg",
+    "96": "icons/icon-96.svg"
+  },
+  "permissions": [
+    "webRequest",
+    "webRequestBlocking",
+    "storage",
+    "<all_urls>"
+  ],
+  "background": {
+    "scripts": ["js/background.js"],
+    "persistent": true
+  },
+  "browser_action": {
+    "default_icon": {
+      "48": "icons/icon-48.svg",
+      "96": "icons/icon-96.svg"
+    },
+    "default_title": "VPN Killswitch",
+    "default_popup": "popup.html"
+  },
+  "web_accessible_resources": [
+    "blocked.html",
+    "css/*",
+    "icons/*"
+  ]
+}

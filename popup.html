@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>VPN Killswitch</title>
+  <link rel="stylesheet" href="css/popup.css">
+</head>
+<body>
+  <div class="container">
+    <!-- Header -->
+    <header class="header">
+      <div class="logo">
+        <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <h1 data-i18n="appName">VPN Killswitch</h1>
+      </div>
+      <label class="toggle">
+        <input type="checkbox" id="enableToggle">
+        <span class="slider"></span>
+      </label>
+    </header>
+
+    <!-- Mode Selector -->
+    <div class="mode-selector">
+      <button class="mode-btn active" data-mode="killswitch" id="modeKillswitch">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        </svg>
+        <span data-i18n="modeKillswitch">Killswitch</span>
+        <small data-i18n="modeKillswitchDesc">Bloquer tout</small>
+      </button>
+      <button class="mode-btn" data-mode="blacklist" id="modeBlacklist">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <rect x="3" y="3" width="18" height="18" rx="2" ry="2"/>
+          <line x1="9" y1="9" x2="15" y2="15"/>
+          <line x1="15" y1="9" x2="9" y2="15"/>
+        </svg>
+        <span data-i18n="modeBlacklist">Liste noire</span>
+        <small data-i18n="modeBlacklistDesc">Domaines ciblés</small>
+      </button>
+    </div>
+
+    <!-- Status Card -->
+    <div class="status-card" id="statusCard">
+      <div class="status-icon" id="statusIcon">
+        <svg class="icon-safe" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+          <polyline points="22 4 12 14.01 9 11.01"/>
+        </svg>
+        <svg class="icon-blocked" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <line x1="9" y1="9" x2="15" y2="15"/>
+          <line x1="15" y1="9" x2="9" y2="15"/>
+        </svg>
+        <svg class="icon-warning" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/>
+          <line x1="12" y1="9" x2="12" y2="13"/>
+          <line x1="12" y1="17" x2="12.01" y2="17"/>
+        </svg>
+        <svg class="icon-disabled" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" opacity="0.5"/>
+          <line x1="4" y1="4" x2="20" y2="20" stroke-width="2.5"/>
+        </svg>
+        <svg class="icon-partial" width="48" height="48" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+        <div class="icon-loading">
+          <div class="spinner"></div>
+        </div>
+      </div>
+      <div class="status-text">
+        <span class="status-label" id="statusLabel">Vérification...</span>
+        <span class="status-desc" id="statusDesc">Connexion en cours</span>
+      </div>
+    </div>
+
+    <!-- Current IP -->
+    <div class="info-section">
+      <div class="info-row">
+        <span class="info-label" data-i18n="currentIP">IP Actuelle</span>
+        <div class="ip-display">
+          <span id="currentIP">---.---.---.---</span>
+          <button class="btn-icon" id="refreshBtn" title="Actualiser">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <polyline points="23 4 23 10 17 10"/>
+              <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="info-row">
+        <span class="info-label" data-i18n="lastCheck">Dernière vérification</span>
+        <span id="lastCheck">--:--:--</span>
+      </div>
+    </div>
+
+    <!-- Allowed IPs Section -->
+    <div class="section">
+      <div class="section-header">
+        <h2 data-i18n="allowedIPs">IPs Autorisées (VPN)</h2>
+        <button class="btn-primary btn-sm" id="addCurrentBtn">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="12" y1="5" x2="12" y2="19"/>
+            <line x1="5" y1="12" x2="19" y2="12"/>
+          </svg>
+          <span data-i18n="addCurrentIP">Ajouter IP actuelle</span>
+        </button>
+      </div>
+
+      <div class="ip-list" id="ipList">
+        <div class="empty-state" id="emptyState">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <rect x="3" y="11" width="18" height="11" rx="2" ry="2"/>
+            <path d="M7 11V7a5 5 0 0 1 10 0v4"/>
+          </svg>
+          <p data-i18n="noIPConfigured">Aucune IP configurée</p>
+          <span data-i18n="noIPConfiguredDesc">Ajoutez votre IP VPN pour activer la protection</span>
+        </div>
+      </div>
+
+      <!-- Add IP Form -->
+      <div class="add-ip-form">
+        <input type="text" id="newIPInput" data-i18n-placeholder="enterIP" placeholder="Entrez une adresse IP...">
+        <button class="btn-primary" id="addIPBtn" data-i18n="add">Ajouter</button>
+      </div>
+    </div>
+
+    <!-- Blocked Domains Section (Mode Blacklist) -->
+    <div class="section" id="domainsSection" style="display: none;">
+      <div class="section-header">
+        <h2 data-i18n="blockedDomains">Domaines Bloqués</h2>
+      </div>
+      <p class="section-hint" data-i18n="domainsHint">Ces domaines seront bloqués sans VPN</p>
+
+      <div class="domain-list" id="domainList">
+        <div class="empty-state" id="emptyDomainState">
+          <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5">
+            <circle cx="12" cy="12" r="10"/>
+            <line x1="2" y1="12" x2="22" y2="12"/>
+            <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/>
+          </svg>
+          <p data-i18n="noDomainConfigured">Aucun domaine configuré</p>
+          <span data-i18n="noDomainConfiguredDesc">Ajoutez des domaines sensibles (ex: netflix.com)</span>
+        </div>
+      </div>
+
+      <!-- Add Domain Form -->
+      <div class="add-ip-form">
+        <input type="text" id="newDomainInput" data-i18n-placeholder="enterDomain" placeholder="exemple.com ou *.exemple.com">
+        <button class="btn-primary" id="addDomainBtn" data-i18n="add">Ajouter</button>
+      </div>
+    </div>
+
+    <!-- Settings -->
+    <div class="section settings">
+      <h2 data-i18n="settings">Paramètres</h2>
+      <div class="setting-row">
+        <span data-i18n="checkInterval">Intervalle de vérification</span>
+        <select id="intervalSelect">
+          <option value="10000" data-i18n="seconds10">10 secondes</option>
+          <option value="30000" data-i18n="seconds30">30 secondes</option>
+          <option value="60000" data-i18n="minute1">1 minute</option>
+          <option value="300000" data-i18n="minutes5">5 minutes</option>
+        </select>
+      </div>
+      <div class="setting-row">
+        <span data-i18n="language">Langue</span>
+        <select id="languageSelect">
+          <option value="fr">Français</option>
+          <option value="en">English</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Footer -->
+    <footer class="footer">
+      <span>v1.2.0</span>
+    </footer>
+  </div>
+
+  <script src="js/i18n.js"></script>
+  <script src="js/popup.js"></script>
+</body>
+</html>
